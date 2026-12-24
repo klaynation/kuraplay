@@ -17,9 +17,13 @@ if (!tag || !sigsDir || !out) {
 const version = tag.replace(/^v/, "");
 const repo = process.env.GITHUB_REPOSITORY || "klaynation/kuraplay";
 
-const api = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${tag}`);
+// Draft releases are invisible to anonymous API calls (404). Authenticate with
+// the workflow token so the lookup sees the draft tauri-action just created.
+const headers = { Accept: "application/vnd.github+json" };
+if (process.env.GH_TOKEN) headers.Authorization = `Bearer ${process.env.GH_TOKEN}`;
+const api = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, { headers });
 if (!api.ok) {
-  console.error(`release lookup failed: HTTP ${api.status}`);
+  console.error(`release lookup failed: HTTP ${api.status} (draft releases need an authenticated token)`);
   process.exit(1);
 }
 const release = await api.json();
