@@ -21,12 +21,18 @@ const repo = process.env.GITHUB_REPOSITORY || "klaynation/kuraplay";
 // the workflow token so the lookup sees the draft tauri-action just created.
 const headers = { Accept: "application/vnd.github+json" };
 if (process.env.GH_TOKEN) headers.Authorization = `Bearer ${process.env.GH_TOKEN}`;
-const api = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${tag}`, { headers });
+// The by-tag endpoint 404s for DRAFT releases even with a token. List releases
+// (authenticated) and match tag_name instead: this sees drafts AND published.
+const api = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, { headers });
 if (!api.ok) {
-  console.error(`release lookup failed: HTTP ${api.status} (draft releases need an authenticated token)`);
+  console.error(`release list failed: HTTP ${api.status}`);
   process.exit(1);
 }
-const release = await api.json();
+const release = (await api.json()).find((r) => r.tag_name === tag);
+if (!release) {
+  console.error(`no release (draft or published) found for tag ${tag}`);
+  process.exit(1);
+}
 const assets = release.assets || [];
 
 const urlOf = (test) => assets.find((a) => test(a.name))?.browser_download_url || null;
