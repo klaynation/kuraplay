@@ -1,6 +1,8 @@
 # KuraPlay
 
-> **Latest release: [v0.4.1](https://github.com/klaynation/kuraplay/releases/latest)** — Windows / macOS / Linux installers, signed auto-updates, six interface languages.
+> **Latest release: [v0.4.2](https://github.com/klaynation/kuraplay/releases/latest)** — Windows / macOS / Linux installers, signed auto-updates, six interface languages.
+
+<a href="https://www.indieappcircle.com/apps/j57fahg4gqfd7q5qtkb8m1fbwx8md2av?utm_source=badge&utm_content=proof&ref=49PMc6" target="_blank" rel="noopener"><img src="https://www.indieappcircle.com/badge/j57fahg4gqfd7q5qtkb8m1fbwx8md2av.svg?theme=dark&variant=proof" alt="Tested by real indie developers on IndieAppCircle" width="240" height="54" style="border:0" /></a>
 
 **Your anime library. Offline.**
 
@@ -20,7 +22,7 @@ synchronous cache.
 
 | | |
 |:---:|:---:|
-| ![Home dashboard, dark theme](docs/01-home-dark.png)<br>*Home: greeting dashboard, library stats, Continue Watching* | ![Library grid, dark theme](docs/02-library-dark.png)<br>*Library grid: matched metadata, descriptive tags, favorites* |
+| ![Home dashboard, dark theme](docs/01-home-dark.png)<br>*Home: greeting dashboard, library stats, Continue Watching* | ![Library grid, dark theme](docs/02-library-dark.png)<br>*Library grid: matched metadata, clean cards, favorites* |
 | ![Settings](docs/03-settings.png)<br>*Settings: library folders, matching, playback, themes* | ![Favorites, light theme with pink accent](docs/04-favorites-light.png)<br>*Light theme + pink accent — 4 themes × 5 accents* |
 
 ---
@@ -34,6 +36,9 @@ synchronous cache.
   local Kodi-style `.nfo` files → folder-name fallback, in that order.
   Results are cached per-folder in `animeoffline.json` and in-app. Preferred
   title language: English, Romaji or Japanese.
+- **Clean cards with a Tags toggle** — library cards stay uncluttered by
+  default; the toolbar **Tags** button reveals genre chips, and clicking a
+  chip filters the library (click again to clear). Your choice is remembered.
 - **Built-in player** — resume positions to the second, completion tracking,
   next-up countdown, keyboard-driven (`Space`, `←/→`, `0–9`, `F`, `M`, `N/P`),
   auto-hiding chrome, codec-failure fallback card.
@@ -57,6 +62,27 @@ synchronous cache.
   favorites and settings.
 - **Theming** — 4 themes (Dark, Light, OLED Black, Dim) × 5 accent presets,
   card density control, app-level reduce-motion.
+
+## Verified feedback
+
+KuraPlay is tested by real indie developers on
+[IndieAppCircle](https://www.indieappcircle.com/apps/j57fahg4gqfd7q5qtkb8m1fbwx8md2av)
+— a feedback exchange, not a paid-review site: testers write up what worked,
+what confused them and what broke, and only approved write-ups count.
+
+> „es ist genau das richtige für meine tochter!!! sie ist großer anime fan …
+> es ist alles einfach zu bedienen und leicht verständlich anwendung startet
+> fehlerfrei !!!! es ist alles wunderschön und sieht einladend aus"
+>
+> *("it's exactly right for my daughter!!! she's a big anime fan … everything
+> is easy to use and easy to understand, the app starts without errors!!!!
+> everything is beautiful and looks inviting")*
+>
+> — **Tess**, verified tester, Dec 2026 ·
+> [read the full write-up](https://www.indieappcircle.com/apps/j57fahg4gqfd7q5qtkb8m1fbwx8md2av)
+
+Her one suggested improvement — "maybe a few more languages" — shipped:
+KuraPlay now speaks six.
 
 ## Requirements
 
@@ -102,7 +128,7 @@ src-tauri/      Rust backend
   capabilities/ Tauri permission scopes
 scripts/        fetch-mpv.ps1, build-latest-json.mjs (CI updater endpoint)
 docs/           screenshots
-.github/        release workflow (3-platform matrix + latest.json job)
+.github/        release workflow + issue templates
 ```
 
 ## Where your data lives
@@ -131,7 +157,15 @@ git push origin v0.4.2
 ```
 
 Keep tag == `tauri.conf.json` version == `package.json` version; the updater
-compares them. Local one-off builds: `npm run tauri build`.
+compares them. Local one-off builds: `npm run tauri build` (add
+`-- --bundles nsis` to skip the WiX/MSI step if your network blocks it).
+
+## Feedback & issues
+
+Found a bug or want a feature? [Open an issue](https://github.com/klaynation/kuraplay/issues/new/choose)
+— templates guide you through bug reports and feature requests. Prefer
+structured testing with credit rewards? Join the
+[IndieAppCircle test](https://www.indieappcircle.com/apps/j57fahg4gqfd7q5qtkb8m1fbwx8md2av).
 
 ## Roadmap
 
@@ -155,4 +189,5 @@ KuraPlay is MIT-licensed — see [LICENSE](LICENSE).
 
 Metadata courtesy of [AniList](https://anilist.co) and
 [MyAnimeList](https://myanimelist.net) (via the Jikan API). Playback by
-[mpv](https://mpv.io). Icons hand-drawn in-house.
+[mpv](https://mpv.io). Brand emblem hand-drawn in-house. Verified tester
+feedback via [IndieAppCircle](https://www.indieappcircle.com).

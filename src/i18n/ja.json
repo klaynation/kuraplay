@@ -243,5 +243,10 @@
   "Check for updates at startup": "起動時にアップデートを確認",
   "Silent check a few seconds after launch; offline simply does nothing.": "起動数秒後にサイレント確認。オフラインの場合は何もしません。",
   "Library folders": "ライブラリフォルダ",
-  "Remove": "削除"
+  "Remove": "削除",
+  "Filter by {g}": "{g} で絞り込み",
+  "Clear genre filter": "ジャンルフィルターを解除",
+  "Tags": "タグ",
+  "Show genre tags": "ジャンルタグを表示",
+  "Hide genre tags": "ジャンルタグを非表示"
 }

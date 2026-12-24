@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Verified testing with credit rewards (IndieAppCircle)
+    url: https://www.indieappcircle.com/apps/j57fahg4gqfd7q5qtkb8m1fbwx8md2av
+    about: Prefer structured testing? Join the IndieAppCircle test and earn credits for approved feedback.
+  - name: Questions & help
+    url: https://github.com/klaynation/kuraplay#readme
+    about: Check the README (install, data locations, mpv, languages) before opening an issue.

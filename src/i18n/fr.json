@@ -243,5 +243,10 @@
   "Check for updates at startup": "Vérifier au démarrage",
   "Silent check a few seconds after launch; offline simply does nothing.": "Vérification silencieuse après le lancement ; hors ligne, rien ne se passe.",
   "Library folders": "Dossiers de la bibliothèque",
-  "Remove": "Retirer"
+  "Remove": "Retirer",
+  "Filter by {g}": "Filtrer par {g}",
+  "Clear genre filter": "Effacer le filtre de genre",
+  "Tags": "Tags",
+  "Show genre tags": "Afficher les tags de genre",
+  "Hide genre tags": "Masquer les tags de genre"
 }

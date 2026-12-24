@@ -243,5 +243,10 @@
   "Check for updates at startup": "Beim Start nach Updates suchen",
   "Silent check a few seconds after launch; offline simply does nothing.": "Stille Prüfung kurz nach dem Start; offline passiert nichts.",
   "Library folders": "Bibliotheksordner",
-  "Remove": "Entfernen"
+  "Remove": "Entfernen",
+  "Filter by {g}": "Nach {g} filtern",
+  "Clear genre filter": "Genre-Filter entfernen",
+  "Tags": "Tags",
+  "Show genre tags": "Genre-Tags anzeigen",
+  "Hide genre tags": "Genre-Tags ausblenden"
 }

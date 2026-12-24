@@ -243,5 +243,10 @@
   "Check for updates at startup": "Comprobar actualizaciones al iniciar",
   "Silent check a few seconds after launch; offline simply does nothing.": "Comprobación silenciosa tras el arranque; sin conexión no hace nada.",
   "Library folders": "Carpetas de la biblioteca",
-  "Remove": "Quitar"
+  "Remove": "Quitar",
+  "Filter by {g}": "Filtrar por {g}",
+  "Clear genre filter": "Quitar filtro de género",
+  "Tags": "Etiquetas",
+  "Show genre tags": "Mostrar etiquetas de género",
+  "Hide genre tags": "Ocultar etiquetas de género"
 }

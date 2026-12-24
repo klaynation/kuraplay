@@ -418,6 +418,7 @@ const SIDEBAR_KEY = "animeoffline:sidebar-collapsed:v1";
 const DEFAULT_PAGE_KEY = "animeoffline:default-page:v1";
 const DENSITY_KEY = "animeoffline:density:v1";
 const SHOW_CW_KEY = "animeoffline:show-continue:v1";
+const SHOW_TAGS_KEY = "animeoffline:show-genre-tags:v1";
 const MOTION_KEY = "animeoffline:reduce-motion:v1";
 const LANG_KEY = "animeoffline:lang:v1";
 const TITLE_PREF_KEY = "animeoffline:title-pref:v1";
@@ -736,6 +737,17 @@ function loadSidebarCollapsed(): boolean {
   if (typeof window === "undefined") return false;
   try {
     return window.localStorage.getItem(SIDEBAR_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+// Genre chips are hidden by default for a clean card look; the toolbar Tags
+// toggle reveals them. Persisted like the other view preferences.
+function loadShowGenreTags(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SHOW_TAGS_KEY) === "1";
   } catch {
     return false;
   }
@@ -1136,6 +1148,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | "Completed" | "Airing" | "Not yet released">("All");
   const [genreFilter, setGenreFilter] = useState<string>("All");
+  const [showGenreTags, setShowGenreTags] = useState<boolean>(() => loadShowGenreTags());
   const [matchFilter, setMatchFilter] = useState<"All" | "Matched" | "Unmatched">("All");
   const [sortBy, setSortBy] = useState<"title" | "rating" | "year" | "episodes">("title");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -1435,6 +1448,11 @@ function App() {
     try { window.localStorage.setItem(SHOW_CW_KEY, showContinue ? "1" : "0"); }
     catch { /* ignore */ }
   }, [showContinue]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem(SHOW_TAGS_KEY, showGenreTags ? "1" : "0"); }
+    catch { /* ignore */ }
+  }, [showGenreTags]);
 
   useEffect(() => {
     try { window.localStorage.setItem(TITLE_PREF_KEY, titlePref); }
@@ -2274,6 +2292,38 @@ function App() {
     );
   };
 
+  // Genre chips are toggle filters, hidden by default (toolbar Tags button
+  // reveals them). Clicking (or Enter/Space on) a genre chip
+  // on any card - or in the detail panel - sets/clears the SAME genreFilter the
+  // toolbar dropdown uses, so genre filtering has exactly one source of truth.
+  // Tag chips (dashed outline) stay informational and are not clickable.
+  // The card root is a <button>, so chips are focusable spans (role=button)
+  // that stop propagation instead of nested <button>s (invalid HTML).
+  const renderGenreChips = (meta: AnimeMetadata | undefined, mode: "card" | "full") =>
+    chipList(meta, mode).map((chip, index) =>
+      chip.isTag ? (
+        <span key={index} className="genre-tag is-tag">{chip.label}</span>
+      ) : (
+        <span
+          key={index}
+          role="button"
+          tabIndex={0}
+          aria-pressed={genreFilter === chip.label}
+          title={genreFilter === chip.label ? t("Clear genre filter") : t("Filter by {g}", { g: chip.label })}
+          className={`genre-tag is-toggle${genreFilter === chip.label ? " is-active" : ""}`}
+          onClick={(e) => { e.stopPropagation(); setGenreFilter((prev) => (prev === chip.label ? "All" : chip.label)); }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault(); e.stopPropagation();
+              setGenreFilter((prev) => (prev === chip.label ? "All" : chip.label));
+            }
+          }}
+        >
+          {chip.label}
+        </span>
+      )
+    );
+
   const renderWatchCard = (item: { animeName: string; episode: Episode; progress: EpisodeProgress; anime: AnimeFolder }) => {
     const stats = getSeriesWatchStats(item.anime, watchProgress);
     const title = item.anime.metadata?.title || item.animeName;
@@ -2466,9 +2516,7 @@ function App() {
               <p className="details-description">{meta?.synopsis || t("This anime is stored locally in your library.")}</p>
               {chipList(meta, "full").length > 0 && (
                 <div className="genre-tags">
-                  {chipList(meta, "full").map((chip, index) => (
-                    <span key={index} className={`genre-tag${chip.isTag ? " is-tag" : ""}`}>{chip.label}</span>
-                  ))}
+                  {renderGenreChips(meta, "full")}
                 </div>
               )}
               {stats.total > 0 && (
@@ -3243,6 +3291,15 @@ function App() {
               ))}
             </div>
 
+            <button
+              className={`tag-toggle${showGenreTags ? " active" : ""}`}
+              aria-pressed={showGenreTags}
+              title={showGenreTags ? t("Hide genre tags") : t("Show genre tags")}
+              onClick={() => setShowGenreTags((v) => !v)}
+            >
+              <TagIcon size={13} /> {t("Tags")}
+            </button>
+
             {availableGenres.length > 0 && (
               <div className="select-wrap small">
                 <TagIcon className="select-lead" size={13} />
@@ -3390,11 +3447,9 @@ function App() {
                     <div className="anime-info">
                       <h3>{title}</h3>
                       <p>{anime.episodes.length} episode{anime.episodes.length === 1 ? "" : "s"}{anime.metadata?.year ? ` · ${anime.metadata.year}` : ""}</p>
-                      {chipList(anime.metadata, "card").length > 0 && (
+                      {showGenreTags && chipList(anime.metadata, "card").length > 0 && (
                         <div className="genre-tags">
-                          {chipList(anime.metadata, "card").map((chip, index) => (
-                            <span key={index} className={`genre-tag${chip.isTag ? " is-tag" : ""}`}>{chip.label}</span>
-                          ))}
+                          {renderGenreChips(anime.metadata, "card")}
                         </div>
                       )}
                     </div>

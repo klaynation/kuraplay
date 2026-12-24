@@ -1,15 +1,13 @@
-# release.yml — item 30: cross-platform release pipeline.
+# release.yml - KuraPlay cross-platform release pipeline.
 #
 # Lives at .github/workflows/release.yml. Fires on version tags (v*) or manual
-# dispatch, builds all three desktop targets in parallel, and attaches the
-# installers (.msi/.exe, .dmg, .AppImage/.deb) to a draft GitHub release.
+# dispatch. Builds Windows, macOS (universal) and Linux in parallel, signs the
+# updater artifacts with TAURI_SIGNING_PRIVATE_KEY, attaches installers to a
+# draft GitHub release, then assembles latest.json (the updater endpoint) in a
+# final job. Publish the draft release once all four jobs are green.
 #
-# First run:  git tag v0.2.0 && git push origin v0.2.0
-# Or:         Actions tab -> release -> Run workflow
-#
-# NOTE ON SIGNING: these artifacts are unsigned. Windows SmartScreen and macOS
-# Gatekeeper will warn users until you add a code-signing certificate
-# (tauri-action supports APPLE_CERTIFICATE / TAURI_SIGNING_PRIVATE_KEY secrets).
+# Required repo secrets: TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD.
+# The matching public key lives in src-tauri/tauri.conf.json (plugins.updater.pubkey).
 
 name: release
 
@@ -67,12 +65,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
-      # Item 30: bundle mpv into the Windows installer only. macOS users get it
-      # from Homebrew and Linux users from their distro; the app's resolver
-      # falls back to PATH / common locations there.
-      # Item 30: fetch mpv, THEN opt the Windows bundle into shipping it.
+      # Bundle mpv into the Windows installer only; macOS/Linux users get it
+      # from Homebrew/their distro and the resolver falls back to PATH.
       # The resource mapping is injected here (not committed in
-      # tauri.windows.conf.json) so that local builds and `cargo check` never
+      # tauri.windows.conf.json) so local builds and `cargo check` never
       # depend on a downloaded binary existing.
       - name: Bundle mpv (Windows)
         if: matrix.platform == 'windows-latest'
@@ -87,6 +83,8 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "KuraPlay ${{ github.ref_name }}"
@@ -94,3 +92,42 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+      # Updater signatures for the latest.json assemble job.
+      - name: Upload updater signature
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sig-${{ matrix.platform }}
+          path: src-tauri/target/**/bundle/**/*.sig
+          if-no-files-found: ignore
+  # Assembles the updater endpoint (latest.json) from per-platform signatures
+  # and uploads it to the release. Runs only after every build job finishes.
+  updater-json:
+    name: Publish latest.json
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Collect signatures
+        uses: actions/download-artifact@v4
+        with:
+          path: sigs
+          pattern: sig-*
+          merge-multiple: true
+
+      - name: Compose and upload latest.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/build-latest-json.mjs "${{ github.ref_name }}" sigs latest.json
+          cat latest.json
+          gh release upload "${{ github.ref_name }}" latest.json --clobber

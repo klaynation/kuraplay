@@ -1,30 +1,19 @@
 /**
- * ContinueWatchingStrip.tsx
+ * ContinueWatchingStrip
  * ---------------------------------------------------------------------------
- * Horizontal-scroll shell for the "Continue Watching" row.
+ * Horizontal-scroll container for the "Continue Watching" row on Home.
+ * Children are the watch cards rendered by App; the strip treats its direct
+ * children as cards (or elements marked `data-cw-card` when explicit).
  *
- * Drop-in: it wraps the JSX your `renderWatchCard()` already produces, so no
- * card markup has to change. Integration is two lines (see INTEGRATION_NOTES.md):
- *
- *   <ContinueWatchingStrip label="Continue Watching">
- *     {resumeList.map((item) => renderWatchCard(item))}
- *   </ContinueWatchingStrip>
- *
- * Solves, in order:
- *   1. Scroll-wheel mouse trap  -> wheel-to-horizontal translation + prev/next
- *      arrows + pointer drag-to-scroll + an auto-hiding thin scrollbar.
- *   2. Keyboard nav             -> roving tabindex (ONE tab stop for the whole
- *      row) + Arrow/Home/End, with deterministic scroll-into-view. Does not
- *      rely on the browser snapping a focused element into view.
- *   3. Snap vs. drag fighting   -> snap is disabled while dragging.
- *   4. Scroll offset lost when `scanLibrary()` re-renders the row -> persisted.
- *
- * ZERO CHANGES NEEDED to renderWatchCard: cards are auto-detected as the direct
- * children of the strip. If you'd rather be explicit, add `data-cw-card` to the
- * card root and that takes precedence over auto-detection.
- *
- * Verified against React 19 + TypeScript strict. Do NOT hardcode tabIndex on the
- * cards — the strip owns tabIndex (roving tabindex) and will overwrite it.
+ * Behaviors it owns:
+ *   - Wheel-to-horizontal scrolling, prev/next arrows, pointer drag-to-scroll,
+ *     and an auto-hiding thin scrollbar.
+ *   - Keyboard navigation via roving tabindex: one tab stop for the whole
+ *     row, Arrow/Home/End move between cards with deterministic
+ *     scroll-into-view. The strip sets tabIndex on cards itself - do not set
+ *     tabIndex on card roots.
+ *   - Scroll-snap is disabled while dragging so snap and drag don't fight.
+ *   - Scroll offset survives re-renders (e.g. after a library rescan).
  */
 import {
   Children,

@@ -1,12 +1,13 @@
-// db.rs — SQLite persistence for AnimeOffline (item 15, Rust half).
+// db.rs - SQLite persistence for KuraPlay.
 // ---------------------------------------------------------------------------
-// Two tables, both keyed by absolute path (the frontend's relink engine,
-// item 21, heals those keys after a library move, so we keep the same model).
+// Two tables, both keyed by absolute episode/folder path. The frontend's
+// relink engine heals those keys after a library move, so paths stay the
+// canonical identity for watch records and favorites.
 //
 // The database file itself lives in the platform app-data directory
 // (see lib.rs `setup`), never in the working directory.
 
-use rusqlite::{params, OptionalExtension, Connection};
+use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -119,45 +120,6 @@ pub fn delete_watch_record(conn: &Connection, path: &str) -> rusqlite::Result<()
     Ok(())
 }
 
-/// Legacy wrapper kept so the old `save_progress` command still works.
-/// Preserves the existing play count instead of clobbering it.
-pub fn save_watch_progress(
-    conn: &Connection,
-    path: &str,
-    progress: f64,
-    duration: f64,
-) -> rusqlite::Result<()> {
-    let existing: Option<i64> = conn
-        .query_row(
-            "SELECT play_count FROM watch_progress WHERE episode_path = ?1",
-            params![path],
-            |row| row.get(0),
-        )
-        .optional()?;
-
-    let status = if progress >= 0.92 {
-        "completed"
-    } else if progress > 0.02 {
-        "in_progress"
-    } else {
-        "unwatched"
-    };
-
-    save_watch_record(
-        conn,
-        &WatchRecord {
-            episode_path: path.to_string(),
-            watched: progress >= 0.92,
-            last_opened_at: now_ms(),
-            progress,
-            progress_seconds: progress * duration,
-            duration_seconds: if duration > 0.0 { Some(duration) } else { None },
-            status: status.to_string(),
-            play_count: existing.unwrap_or(0),
-        },
-    )
-}
-
 // ---------------------------------------------------------------------------
 // Favorites
 // ---------------------------------------------------------------------------
@@ -181,20 +143,4 @@ pub fn replace_favorites(conn: &Connection, paths: &[String]) -> rusqlite::Resul
         )?;
     }
     tx.commit()
-}
-
-/// Kept for the legacy `toggle_favorite` command. Returns the new state.
-pub fn toggle_favorite(conn: &Connection, path: &str) -> rusqlite::Result<bool> {
-    let removed = conn.execute(
-        "DELETE FROM favorites WHERE folder_path = ?1",
-        params![path],
-    )?;
-    if removed > 0 {
-        return Ok(false);
-    }
-    conn.execute(
-        "INSERT INTO favorites (folder_path, added_at) VALUES (?1, ?2)",
-        params![path, now_ms()],
-    )?;
-    Ok(true)
 }
