@@ -36,9 +36,22 @@ if (!release) {
 const assets = release.assets || [];
 
 const urlOf = (test) => assets.find((a) => test(a.name))?.browser_download_url || null;
+const collectFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(dir, entry.name);
+    return entry.isDirectory() ? collectFiles(fullPath) : [fullPath];
+  });
+
+const signatureFiles = collectFiles(sigsDir);
+
+console.log(
+  "Downloaded signature files:",
+  signatureFiles.map((file) => path.relative(sigsDir, file))
+);
+
 const sigOf = (test) => {
-  const file = readdirSync(sigsDir).find((n) => test(n));
-  return file ? readFileSync(path.join(sigsDir, file), "utf8").trim() : "";
+  const file = signatureFiles.find((file) => test(path.basename(file)));
+  return file ? readFileSync(file, "utf8").trim() : "";
 };
 
 const platforms = {};
